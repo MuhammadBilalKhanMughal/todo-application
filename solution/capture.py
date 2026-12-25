@@ -17,7 +17,7 @@ git_status = subprocess.run(
     text=True,
 ).stdout.strip()
 git_log = subprocess.run(
-    ["git", "log", "--oneline", "-5"],
+    ["git", "log", "--oneline"],
     cwd=ROOT,
     check=True,
     capture_output=True,
