@@ -15,11 +15,26 @@ A static, responsive Todo Application built with semantic HTML and CSS.
 
 ```text
 todo-application/
-├── index.html
+├── .github/
+│   └── workflows/
+│       └── deploy-pages.yml
 ├── css/
 │   └── style.css
+├── solution/
+│   ├── capture.py
+│   ├── desktop-output.png
+│   ├── git-commands-output.png
+│   ├── github-repository.png
+│   ├── html-code.png
+│   └── mobile-output.png
+├── Todo_Application_Solution.docx
+├── index.html
 └── README.md
 ```
+
+## GitHub Repository
+
+https://github.com/MuhammadBilalKhanMughal/todo-application
 
 ## Run Locally
 

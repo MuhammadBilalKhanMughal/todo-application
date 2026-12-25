@@ -1,38 +1,55 @@
 from pathlib import Path
+import subprocess
+
 from PIL import Image, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
 from docx import Document
 from docx.shared import Inches
 
-ROOT = Path(r"D:\Bano Qabil Project\New folder (3)")
-OUT = ROOT / "solution"
-OUT.mkdir(exist_ok=True)
+ROOT = Path(__file__).resolve().parent.parent
+OUT = Path(__file__).resolve().parent
+REPOSITORY_URL = "https://github.com/MuhammadBilalKhanMughal/todo-application"
+git_status = subprocess.run(
+    ["git", "status", "--short", "--branch"],
+    cwd=ROOT,
+    check=True,
+    capture_output=True,
+    text=True,
+).stdout.strip()
+git_log = subprocess.run(
+    ["git", "log", "--oneline", "-5"],
+    cwd=ROOT,
+    check=True,
+    capture_output=True,
+    text=True,
+).stdout.strip()
+git_text = (
+    f"PS> git status --short --branch\n{git_status}\n\n"
+    f"PS> git log --oneline -5\n{git_log}"
+)
 
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(headless=True)
     desktop = browser.new_page(viewport={"width": 1440, "height": 1000})
-    desktop.goto("http://127.0.0.1:4173/index.html", wait_until="networkidle")
+    desktop.goto((ROOT / "index.html").as_uri(), wait_until="networkidle")
     desktop.screenshot(path=str(OUT / "desktop-output.png"), full_page=True)
 
     mobile = browser.new_page(viewport={"width": 390, "height": 844})
-    mobile.goto("http://127.0.0.1:4173/index.html", wait_until="networkidle")
+    mobile.goto((ROOT / "index.html").as_uri(), wait_until="networkidle")
     mobile.screenshot(path=str(OUT / "mobile-output.png"), full_page=True)
+
+    repository = browser.new_page(viewport={"width": 1440, "height": 1000})
+    repository.goto(REPOSITORY_URL, wait_until="networkidle")
+    repository.screenshot(
+        path=str(OUT / "github-repository.png"),
+        full_page=False,
+    )
     browser.close()
 
-git_text = """PS> git status --short --branch
-## main...origin/main [ahead 3]
-
-PS> git log --oneline -5
-2737e4d Make Todo page responsive for tablet and mobile
-020635d Style Todo application and add project documentation
-ddeb0e5 Create semantic Todo application structure
-76b6cb3 Initial commit from workspace
-477b083 v1"""
-
 font = ImageFont.truetype(r"C:\Windows\Fonts\arial.ttf", 18)
-git_image = Image.new("RGB", (1100, 360), "white")
+git_image = Image.new("RGB", (1400, 520), "white")
 draw = ImageDraw.Draw(git_image)
-draw.rectangle((0, 0, 1099, 359), outline="#94a3b8", width=2)
+draw.rectangle((0, 0, 1399, 519), outline="#94a3b8", width=2)
 draw.text((30, 25), git_text, font=font, fill="#111827", spacing=8)
 git_image.save(OUT / "git-commands-output.png")
 
@@ -91,19 +108,17 @@ document.add_heading("Git Initialization and Status", 2)
 document.add_picture(str(OUT / "git-commands-output.png"), width=Inches(6.5))
 
 document.add_heading("Commit History", 2)
-document.add_paragraph(
-    "ddeb0e5  Create semantic Todo application structure\n"
-    "020635d  Style Todo application and add project documentation\n"
-    "2737e4d  Make Todo page responsive for tablet and mobile"
-)
+document.add_paragraph(git_log)
 
 document.add_heading("GitHub Repository", 2)
 document.add_paragraph(
-    "Target repository link: https://github.com/bilalgenerativeai/todo-application"
+    f"Public repository: {REPOSITORY_URL}"
 )
 document.add_paragraph(
-    "Publish command: git remote add origin "
-    "https://github.com/bilalgenerativeai/todo-application.git && git push -u origin main"
+    "Publish commands: git remote add origin "
+    f"{REPOSITORY_URL}.git; git push -u origin main"
 )
+document.add_heading("GitHub Repository Screenshot", 3)
+document.add_picture(str(OUT / "github-repository.png"), width=Inches(6.5))
 
 document.save(ROOT / "Todo_Application_Solution.docx")
